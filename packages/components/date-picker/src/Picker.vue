@@ -44,8 +44,24 @@
         <YuumiIcon v-if="!state.isRange" icon="line-next" @click="updateYearHandler(1)" />
         <YuumiIcon v-if="!state.isRange" icon="line-arrow-right" @click="updateMonthHandler(1)" />
         <div :class="ns.eb('picker', 'header-content')">
-          <span :class="ns.eb('picker', 'header-year')">{{ startMonthData.year }}</span>
-          <span :class="ns.eb('picker', 'header-month')">{{ startMonthData.monthText }}</span>
+          <span :class="ns.eb('picker', 'header-year')">
+            <YuumiInput 
+              type="text" 
+              :limit="/^\d{0,4}$/"
+              :model-value="startMonthData.year.toString()" 
+              @blur="onRenderDateConfirm($event, 'start', 'year')"
+              @keyup.enter="onRenderDateConfirm($event, 'start', 'year')"
+            ></YuumiInput>
+          </span>
+          <span :class="ns.eb('picker', 'header-month')">
+            <YuumiInput 
+              type="text" 
+              :limit="/^\d{0,2}$/"
+              :model-value="startMonthData.monthText.toString()" 
+              @blur="onRenderDateConfirm($event, 'start', 'month')"
+              @keyup.enter="onRenderDateConfirm($event, 'start', 'month')"
+            ></YuumiInput>
+          </span>
         </div>
       </div>
 
@@ -62,8 +78,24 @@
         <YuumiIcon icon="line-arrow-right" @click="updateMonthHandler(1)" />
 
         <div :class="ns.eb('picker', 'header-content')">
-          <span :class="ns.eb('picker', 'header-year')">{{ endMonthData.year }}</span>
-          <span :class="ns.eb('picker', 'header-month')">{{ endMonthData.monthText }}</span>
+          <span :class="ns.eb('picker', 'header-year')">
+            <YuumiInput 
+              type="text" 
+              :limit="/^\d{0,4}$/"
+              :model-value="endMonthData.year.toString()" 
+              @blur="onRenderDateConfirm($event, 'end', 'year')"
+              @keyup.enter="onRenderDateConfirm($event, 'end', 'year')"
+            ></YuumiInput>
+          </span>
+          <span :class="ns.eb('picker', 'header-month')">
+            <YuumiInput 
+              type="text" 
+              :limit="/^\d{0,2}$/"
+              :model-value="endMonthData.monthText.toString()" 
+              @blur="onRenderDateConfirm($event, 'end', 'month')"
+              @keyup.enter="onRenderDateConfirm($event, 'end', 'month')"
+            ></YuumiInput>
+          </span>
         </div>
       </div>
 
@@ -276,4 +308,46 @@ const endDisabledMinutes = () =>
   getDisabledMinutes(rootProps.value.disabledMinutes, endValue.value, startValue.value)
 const endDisabledSeconds = () =>
   getDisabledSeconds(rootProps.value.disabledSeconds, endValue.value, startValue.value)
+
+/** ----- 处理年月输入问题 ----- */
+function onRenderDateConfirm(e: Event, category: "start" | "end", type: "year" | "month") {
+  const inputElement = e.target as HTMLInputElement
+  const inputValue = inputElement.value
+  const flag = `${category}:${type}`
+  const date = renderDate.value.getDate()
+
+  if (flag === "start:year") {
+    const isdate = new Date(`${inputValue}-${startMonthData.value.monthText}-01 00:00:00`).toString() !== "Invalid Date"
+    const isok = isdate && Number(inputValue) >= 1970 && Number(inputValue) <= 9999 
+    if (isok) {
+      renderDate.value = new Date(Number(inputValue), startMonthData.value.month, date, 0, 0, 0)
+    } else {
+      inputElement.value = startMonthData.value.year.toString()
+    }
+  } else if (flag === "start:month") {
+    const isdate = new Date(`${inputValue}-${startMonthData.value.monthText}-01 00:00:00`).toString() !== "Invalid Date"
+    const isok = isdate && Number(inputValue) >= 1 && Number(inputValue) <= 12 
+    if (isok) {
+      renderDate.value = new Date(startMonthData.value.year, Number(inputValue) - 1, date, 0, 0, 0)
+    } else {
+      inputElement.value = startMonthData.value.monthText
+    }
+  } else if (flag === "end:year") {
+    const isdate = new Date(`${inputValue}-${endMonthData.value!.monthText}-01 00:00:00`).toString() !== "Invalid Date"
+    const isok = isdate && Number(inputValue) >= 1970 && Number(inputValue) <= 9999 
+    if (isok) {
+      renderDate.value = new Date(Number(inputValue), endMonthData.value!.month - 1, date, 0, 0, 0)
+    } else {
+      inputElement.value = endMonthData.value!.year.toString()
+    }
+  } else if (flag === "end:month") {
+    const isdate = new Date(`${inputValue}-${endMonthData.value!.monthText}-01 00:00:00`).toString() !== "Invalid Date"
+    const isok = isdate && Number(inputValue) >= 1 && Number(inputValue) <= 12 
+    if (isok) {
+      renderDate.value = new Date(endMonthData.value!.year, Number(inputValue) - 2, date, 0, 0, 0)
+    } else {
+      inputElement.value = endMonthData.value!.monthText
+    }
+  }
+}
 </script>
