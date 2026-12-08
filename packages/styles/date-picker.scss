@@ -58,7 +58,7 @@ $--padding: 5px;
     padding: var(--space-vertical-md) var(--space-horizontal-xm);
     text-align: center;
     font-size: var(--font-size-md);
-    line-height: 20px;
+    line-height: var(--height-md);
 
     .line-prev,
     .line-arrow-left {
@@ -84,14 +84,28 @@ $--padding: 5px;
   &__picker-header-month {
     display: inline-block;
     font-weight: bold;
+    line-height: 1;
   }
 
   &__picker-header-year {
     width: 4em;
+    .yuumi-input {
+      border: none;
+      input {
+        text-align: center;
+      }
+    }
   }
 
   &__picker-header-month {
     width: 2em;
+    .yuumi-input {
+      border: none;
+      input {
+        padding: 0;
+        text-align: center;
+      }
+    }
   }
 
   &__dates {
